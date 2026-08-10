@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NotebookLM · local</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- ===================== HOME (notebook list) ===================== -->
+  <div id="home" class="screen">
+    <header class="home-top">
+      <div class="brand"><span class="logo">📔</span> Notebook<span class="lm">LM</span> <span class="tag">local</span></div>
+    </header>
+    <main class="home-main">
+      <h1>Your notebooks</h1>
+      <p class="muted">Upload sources, then ask grounded questions. Runs entirely on your machine via Ollama.</p>
+      <div id="notebookGrid" class="grid">
+        <button id="newNotebook" class="nb-card new">
+          <span class="plus">＋</span>
+          <span>Create new notebook</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== NOTEBOOK WORKSPACE ===================== -->
+  <div id="workspace" class="screen hidden">
+    <header class="ws-top">
+      <button class="icon-btn" id="backHome" title="All notebooks">←</button>
+      <span class="ws-emoji" id="wsEmoji">📓</span>
+      <input id="wsTitle" class="ws-title" value="Untitled notebook" />
+      <div class="spacer"></div>
+      <button class="icon-btn danger" id="deleteNotebook" title="Delete notebook">🗑</button>
+    </header>
+
+    <div class="panels">
+      <!-- ---------- Sources ---------- -->
+      <section class="panel sources">
+        <div class="panel-head">
+          <h2>Sources</h2>
+          <button class="add-btn" id="addSourceBtn">＋ Add</button>
+        </div>
+        <label class="select-all"><input type="checkbox" id="selectAll" checked /> Select all sources</label>
+        <div id="sourceList" class="source-list"></div>
+        <div class="empty-hint" id="sourcesEmpty">
+          <p>No sources yet.</p>
+          <p class="muted">Add PDFs, text, or a web link to start.</p>
+        </div>
+      </section>
+
+      <!-- ---------- Chat ---------- -->
+      <section class="panel chat">
+        <div id="chatScroll" class="chat-scroll">
+          <div class="chat-welcome" id="chatWelcome">
+            <div class="big-emoji">💬</div>
+            <h2 id="welcomeTitle">Add a source to get started</h2>
+            <p class="muted" id="welcomeSub">Your answers will be grounded in the sources you add, with citations.</p>
+            <div id="suggestions" class="suggestions"></div>
+          </div>
+        </div>
+        <div class="chat-input-wrap">
+          <textarea id="chatInput" rows="1" placeholder="Ask anything about your sources…"></textarea>
+          <button id="sendBtn" class="send-btn" title="Send">➤</button>
+        </div>
+        <div class="chat-foot muted">Answers are generated from your selected sources only.</div>
+      </section>
+
+      <!-- ---------- Studio ---------- -->
+      <section class="panel studio">
+        <div class="panel-head"><h2>Studio</h2></div>
+        <div class="studio-actions">
+          <div class="podcast-row">
+            <button class="studio-btn podcast-btn" data-kind="podcast">🎙️ Podcast (audio overview)</button>
+            <select id="podcastLang" class="podcast-lang" title="Podcast language">
+              <option value="en">English</option>
+              <option value="ta">தமிழ் Tamil</option>
+            </select>
+          </div>
+          <button class="studio-btn" data-kind="summary">📝 Summary</button>
+          <button class="studio-btn" data-kind="study_guide">🎓 Study guide</button>
+          <button class="studio-btn" data-kind="faq">❓ FAQ</button>
+          <button class="studio-btn" data-kind="briefing">📋 Briefing doc</button>
+          <button class="studio-btn" data-kind="timeline">🕑 Timeline</button>
+          <button class="studio-btn" data-kind="toc">📑 Outline</button>
+          <button class="studio-btn" data-kind="explainer">💡 Explain simply</button>
+          <button class="studio-btn" data-kind="key_concepts">🔑 Key concepts</button>
+        </div>
+        <div class="notes-head"><h3>Notes</h3></div>
+        <div id="notesList" class="notes-list"></div>
+        <div class="empty-hint" id="notesEmpty"><p class="muted">Generated notes appear here.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== ADD SOURCE MODAL ===================== -->
+  <div id="sourceModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add source</h3>
+        <button class="icon-btn" id="closeModal">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="file">Upload file</button>
+        <button class="tab" data-tab="text">Paste text</button>
+        <button class="tab" data-tab="url">Web link</button>
+        <button class="tab" data-tab="youtube">YouTube</button>
+      </div>
+      <div class="tab-pane active" data-pane="file">
+        <div id="dropZone" class="drop-zone">
+          <p>📄 Drag &amp; drop or <span class="link">browse</span></p>
+          <p class="muted">PDF, TXT, MD, HTML, CSV, code…</p>
+          <input type="file" id="fileInput" multiple hidden />
+        </div>
+      </div>
+      <div class="tab-pane" data-pane="text">
+        <input id="textTitle" class="field" placeholder="Title (optional)" />
+        <textarea id="textBody" class="field" rows="8" placeholder="Paste any text here…"></textarea>
+        <button class="primary" id="addTextBtn">Add text source</button>
+      </div>
+      <div class="tab-pane" data-pane="url">
+        <input id="urlInput" class="field" placeholder="https://example.com/article" />
+        <button class="primary" id="addUrlBtn">Fetch &amp; add</button>
+        <p class="muted">The page text (or PDF) is extracted and indexed.</p>
+      </div>
+      <div class="tab-pane" data-pane="youtube">
+        <input id="ytInput" class="field" placeholder="https://www.youtube.com/watch?v=…  or  https://youtu.be/…" />
+        <button class="primary" id="addYtBtn">▶ Add video transcript</button>
+        <button class="ghost-btn" id="ytSlidesBtn">🖼 Slides → PDF</button>
+        <p class="muted">“Add video transcript” fetches the captions so you can chat with the video. “Slides → PDF” downloads the video, finds each slide, and saves them as a PDF — best for lecture/presentation videos, and it takes a minute or two.</p>
+      </div>
+      <div id="modalStatus" class="modal-status"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CITATION / NOTE VIEWER ===================== -->
+  <div id="viewer" class="modal-backdrop hidden">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h3 id="viewerTitle">Source</h3>
+        <div class="viewer-actions" id="viewerActions"></div>
+        <button class="icon-btn" id="closeViewer">✕</button>
+      </div>
+      <div id="viewerBody" class="viewer-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# NotebookLM clone — Python dependencies.
+# Install into a local virtual environment:  setup.bat  (Windows)  /  setup.sh  (Mac/Linux)
+fastapi>=0.115
+uvicorn[standard]>=0.34
+python-multipart>=0.0.9
+httpx>=0.28
+openai>=1.59
+beautifulsoup4>=4.12
+pypdf>=4.0
+edge-tts>=6.1
+youtube-transcript-api>=1.0
+fpdf2>=2.8
+yt-dlp>=2025.1.1
+opencv-python-headless>=4.9
